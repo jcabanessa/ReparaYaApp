@@ -4,93 +4,27 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: php-apache
+    container_name: reparaya-p3-git-apache
     restart: always
     ports:
-      - "${PORT_APACHE:-3000}:80"
+      - "${PORT_APACHE:-3005}:80"
     environment:
       APP_NAME: ${APP_NAME:-ReparaYaApp}
       APP_ENV: ${APP_ENV:-local}
       GROUP_CODE: ${GROUP_CODE:-GRUPO_XX}
       STUDENT_NAME: ${STUDENT_NAME:-Estudiante}
-      MYSQL_HOST: mysql
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-reparayaapp}
-      MYSQL_USER: ${MYSQL_USER:-user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-mysql_pass}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: reparayaapp
+      DB_USERNAME: user
+      DB_PASSWORD: user_pass
     volumes:
-      - web-data:/var/www/html
       - ./src:/var/www/html
     networks:
       - entorno-web
-    depends_on:
-      mysql:
-        condition: service_healthy
-
-  mysql:
-    image: mysql:8.0
-    container_name: mysql
-    restart: always
-    command: --default-authentication-plugin=mysql_native_password
-    ports:
-      - "${PORT_MYSQL:-3306}:3306"
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-reparayaapp}
-      MYSQL_USER: ${MYSQL_USER:-user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-user_pass}
-    networks:
-      - entorno-web
-    volumes:
-      - mysql-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  app:
-    image: phpmyadmin/phpmyadmin
-    container_name: phpmyadmin
-    restart: always
-    ports:
-      - "${PORT_PMA:-8080}:80"
-    environment:
-      PMA_HOST: mysql
-
-    networks:
-      - entorno-web
-    depends_on:
-      - mysql
-  
-  service-wordpress:
-    image: wordpress:latest
-    container_name: wordpress
-    restart: always
-    ports:
-      - "${PORT_WORDPRESS:-80}:80"
-    environment:
-      WORDPRESS_DB_HOST: mysql
-      WORDPRESS_DB_NAME: ${MYSQL_WORDPRESS_DATABASE:-wordpress}
-      WORDPRESS_DB_USER: ${MYSQL_USER:-user}
-      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:-user_pass}
-    volumes:
-      - ./src/wordpress:/var/www/html
-    networks:
-      - entorno-web
-    depends_on:
-      - mysql
 
 networks:
   entorno-web:
-    driver: bridge
-
-volumes:
-  mysql-data:
-    driver: local
-  web-data:
-    driver: local
-  wordpress-data:
-    driver: local
-
-
-  
+    external: true
+    name: reparayaapp-unificacion_entorno-web

@@ -4,20 +4,27 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-
 /**
- * Modelo Eloquent que representa el perfil operativo de un técnico
- * y lo vincula con su cuenta de usuario y su especialidad asignada.
+ * Representa el perfil profesional de un técnico.
+ *
+ * Cada técnico está vinculado a una cuenta de usuario
+ * y a una especialidad de servicio.
  */
 class Tecnico extends Model
 {
-    // Tabla heredada del Producto 2 (Laravel añade el prefijo 'laravel_' automáticamente)
+    /**
+     * Nombre de la tabla asociada al modelo.
+     */
     protected $table = 'tecnicos';
 
-    // Desactivamos timestamps porque la tabla original no dispone de created_at ni updated_at
+    /**
+     * La tabla no utiliza created_at ni updated_at.
+     */
     public $timestamps = false;
 
-    // Campos permitidos para asignación masiva desde el CRUD de administración
+    /**
+     * Campos que pueden asignarse mediante asignación masiva.
+     */
     protected $fillable = [
         'usuario_id',
         'nombre_completo',
@@ -26,7 +33,7 @@ class Tecnico extends Model
     ];
 
     /**
-     * Relación inversa 1:1 -> Vincula el perfil técnico con sus credenciales en la tabla usuarios.
+     * Obtiene el usuario asociado al perfil del técnico.
      */
     public function usuario()
     {
@@ -34,9 +41,8 @@ class Tecnico extends Model
     }
 
     /**
-     * Relación inversa N:1 -> Indica la especialidad (tipo de servicio) asociada al técnico.
+     * Obtiene la especialidad asignada al técnico.
      */
-
     public function especialidad()
     {
         return $this->belongsTo(Especialidad::class, 'especialidad_id');
