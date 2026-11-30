@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Models;
@@ -13,7 +12,7 @@ class User extends Authenticatable
 
     // Utiliza la tabla users, que con el prefijo de la base de datos
     // corresponde a laravel_users.
-    protected $table = 'users';
+    protected $table = 'usuarios';
 
     // Campos que pueden asignarse masivamente.
     protected $fillable = [
