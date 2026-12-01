@@ -1,32 +1,178 @@
 @extends('layouts.app')
-@section('title','Calendario de incidencias')
+
 @section('content')
-<div class="p3-module home-container">
-<div class="heading"><div><p class="eyebrow">Administración</p><h1>Calendario de intervenciones</h1><p class="muted">Urgente en rojo; estándar en azul. El estado aparece también por escrito.</p></div></div>
-<div class="card"><div class="calendar-toolbar"><div class="actions"><button id="prev" class="btn secondary" type="button">Anterior</button><button id="today" class="btn secondary" type="button">Hoy</button><button id="next" class="btn secondary" type="button">Siguiente</button></div>
-<h2 id="current-date"></h2><div class="actions"><button data-mode="month" class="btn" type="button">Mes</button><button data-mode="week" class="btn secondary" type="button">Semana</button><button data-mode="day" class="btn secondary" type="button">Día</button></div></div>
-<div id="calendar" class="calendar-view"></div></div>
-<script>
-const eventos=@json($eventos);let fecha=new Date(),modo='month';
-const pad=n=>String(n).padStart(2,'0');
-const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
-const entradas=day=>eventos.filter(e=>e.start&&sameDay(new Date(e.start),day));
-const celda=(d,extra='')=>{const cards=entradas(d).map(e=>`<a href="${e.url}" class="event ${e.urgencia==='Urgente'?'urgent':'standard'}"><small>${new Date(e.start).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</small><span>${safe(e.title)}</span></a>`).join('');return `<div class="day ${extra}"><div class="day-label">${d.getDate()}</div>${cards}</div>`;};
-const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function paint(){const a=document.getElementById('calendar');const date=document.getElementById('current-date');
- let dates=[];
- if(modo==='month'){const first=new Date(fecha.getFullYear(),fecha.getMonth(),1);const offset=(first.getDay()+6)%7;
- const start=new Date(first);start.setDate(1-offset);for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);dates.push(d);}
- date.textContent=fecha.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
- a.innerHTML='<div class="weekday-row">'+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<span>${x}</span>`).join('')+'</div><div class="month-grid">'+dates.map(d=>celda(d,d.getMonth()===fecha.getMonth()?'':'outside')).join('')+'</div>';}
- else {let from=new Date(fecha);if(modo==='week')from.setDate(from.getDate()-((from.getDay()+6)%7));
- const n=modo==='week'?7:1;for(let i=0;i<n;i++){const d=new Date(from);d.setDate(from.getDate()+i);dates.push(d);}
- date.textContent=modo==='day'?fecha.toLocaleDateString('es-ES',{dateStyle:'full'}):'Semana del '+from.toLocaleDateString('es-ES');
- a.innerHTML='<div class="agenda-grid">'+dates.map(d=>`<div class="agenda-day"><b>${d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</b>`+celda(d)+'</div>').join('')+'</div>';}
- document.querySelectorAll('[data-mode]').forEach(b=>b.className='btn '+(b.dataset.mode===modo?'':'secondary'));}
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.mode;paint();}));
-for(const [id,n] of [['prev',-1],['next',1]])document.getElementById(id).onclick=()=>{if(modo==='month')fecha.setMonth(fecha.getMonth()+n);else fecha.setDate(fecha.getDate()+n*(modo==='week'?7:1));paint();};
-document.getElementById('today').onclick=()=>{fecha=new Date();paint();};paint();
-</script>
+<div class="home-container">
+    <h1 class="hero-title">Calendario de <span>Intervenciones</span></h1>
+    <p class="hero-subtitle">Vista temporal diferenciada por colores (Urgente vs Estándar) y distintivos explícitos de estado.</p>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+        <a href="{{ route('admin.calendario', ['filtro' => 'todos']) }}" class="filter-link {{ $filtro === 'todos' ? 'active' : '' }}">Todos</a>
+        <a href="{{ route('admin.calendario', ['filtro' => 'mensual']) }}" class="filter-link {{ $filtro === 'mensual' ? 'active' : '' }}">Mensual</a>
+        <a href="{{ route('admin.calendario', ['filtro' => 'semanal']) }}" class="filter-link {{ $filtro === 'semanal' ? 'active' : '' }}">Semanal</a>
+        <a href="{{ route('admin.calendario', ['filtro' => 'diaria']) }}" class="filter-link {{ $filtro === 'diaria' ? 'active' : '' }}">Diaria</a>
+    </div>
+
+    <div style="display: flex; gap: 20px; margin-bottom: 25px; background: #141414; padding: 15px; border-radius: 8px; border: 1px solid #2a2a2a; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="width: 14px; height: 14px; background: #ef4444; border-radius: 3px; display: inline-block;"></span>
+            <span style="color: #fff; font-size: 0.9rem;">Servicio Urgente</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="width: 14px; height: 14px; background: #3182ce; border-radius: 3px; display: inline-block;"></span>
+            <span style="color: #fff; font-size: 0.9rem;">Servicio Estándar</span>
+        </div>
+    </div>
+
+    {{-- Calendario interactivo FullCalendar --}}
+    <div class="dashboard-card" style="margin-bottom: 25px;">
+        <h3>Vista de Calendario ({{ ucfirst($filtro) }})</h3>
+        <div id="admin-fullcalendar" style="margin-top: 15px;"></div>
+
+        <div id="admin-evento-detalle" style="display: none; margin-top: 18px; background: #111; border: 1px solid #2f2f2f; border-left: 4px solid #ff6600; padding: 14px; border-radius: 6px; color: #e5e7eb;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <strong id="detalle-titulo" style="color: #fff; font-size: 1rem;"></strong>
+                <button type="button" onclick="document.getElementById('admin-evento-detalle').style.display='none'" style="background: #222; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 2px 8px; cursor: pointer;">Cerrar</button>
+            </div>
+            <p id="detalle-meta" style="margin: 8px 0 4px; font-size: 0.9rem; color: #9ca3af;"></p>
+            <p id="detalle-desc" style="margin: 0; font-size: 0.88rem; color: #d1d5db;"></p>
+        </div>
+    </div>
+
+    {{-- Listado detallado --}}
+    <div class="dashboard-card">
+        <h3>Programación de Citas</h3>
+        @if($incidencias->isEmpty())
+            <p style="color: #9ca3af; padding: 15px 0;">No hay servicios registrados en el calendario.</p>
+        @else
+            <div style="display: grid; gap: 15px; margin-top: 20px;">
+                @foreach ($incidencias as $inc)
+                    @php
+                        $esUrgente = strtolower($inc->tipo_urgencia) === 'urgente';
+                        $colorBorde = $esUrgente ? '#ef4444' : '#3182ce';
+                    @endphp
+                    <div style="background: #0e0e0e; border: 1px solid #222; border-left: 5px solid {{ $colorBorde }}; padding: 15px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px; flex-wrap: wrap;">
+                                <strong style="color: #fff; font-size: 1.1rem;">{{ $inc->localizador }}</strong>
+                                <span style="background: {{ $colorBorde }}; color: #fff; font-size: 0.75rem; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; font-weight: bold;">
+                                    {{ $inc->tipo_urgencia }}
+                                </span>
+                                <span style="background: #2a2a2a; color: #e5e7eb; font-size: 0.75rem; padding: 2px 8px; border-radius: 3px; border: 1px solid #444;">
+                                    Estado: <strong>{{ $inc->estado }}</strong>
+                                </span>
+                            </div>
+                            <p style="color: #9ca3af; font-size: 0.9rem; margin: 0;">
+                                <strong>Cliente:</strong> {{ $inc->cliente->nombre ?? 'N/A' }} |
+                                <strong>Dirección:</strong> {{ $inc->direccion }}
+                            </p>
+                            <p style="color: #d1d5db; font-size: 0.85rem; margin-top: 4px;">{{ $inc->descripcion }}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="color: #ff6600; font-weight: bold; font-size: 1rem; display: block;">
+                                {{ date('d/m/Y - H:i', strtotime($inc->fecha_servicio)) }}
+                            </span>
+                            <small style="color: #9ca3af; font-size: 0.85rem;">
+                                Técnico: {{ $inc->tecnico->nombre ?? 'Sin asignar' }}
+                            </small>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
 </div>
+
+@php
+    $eventosAdmin = $incidencias->map(function ($inc) {
+        $esUrgente = strtolower($inc->tipo_urgencia) === 'urgente';
+        $color = $esUrgente ? '#ef4444' : '#3182ce';
+        $servicio = $inc->especialidad->nombre_especialidad ?? 'General';
+
+        return [
+            'id' => $inc->id,
+            'title' => "{$inc->localizador} · {$servicio}",
+            'start' => \Carbon\Carbon::parse($inc->fecha_servicio)->toIso8601String(),
+            'backgroundColor' => $color,
+            'borderColor' => $color,
+            'textColor' => '#ffffff',
+            'extendedProps' => [
+                'localizador' => $inc->localizador,
+                'urgencia' => $inc->tipo_urgencia,
+                'estado' => $inc->estado,
+                'cliente' => $inc->cliente->nombre ?? 'N/A',
+                'tecnico' => $inc->tecnico->nombre ?? 'Sin asignar',
+                'direccion' => $inc->direccion,
+                'descripcion' => $inc->descripcion ?? '',
+            ],
+        ];
+    })->values();
+@endphp
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<style>
+    #admin-fullcalendar {
+        --fc-border-color: #262626;
+        --fc-page-bg-color: #0e0e0e;
+        --fc-neutral-bg-color: #161616;
+        --fc-list-event-hover-bg-color: #1c1c1c;
+        --fc-today-bg-color: rgba(255, 102, 0, 0.12);
+        --fc-button-bg-color: #1f2937;
+        --fc-button-border-color: #374151;
+        --fc-button-hover-bg-color: #374151;
+        --fc-button-active-bg-color: #ff6600;
+        --fc-button-active-border-color: #ff6600;
+        color: #e5e7eb;
+    }
+    #admin-fullcalendar .fc-col-header-cell-cushion,
+    #admin-fullcalendar .fc-daygrid-day-number,
+    #admin-fullcalendar .fc-timegrid-slot-label-cushion {
+        color: #d1d5db;
+        text-decoration: none;
+    }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const calendarEl = document.getElementById('admin-fullcalendar');
+    if (!calendarEl || typeof FullCalendar === 'undefined') return;
+
+    const filtroActual = @json($filtro);
+    const vistaInicial = {
+        'mensual': 'dayGridMonth',
+        'semanal': 'timeGridWeek',
+        'diaria': 'timeGridDay',
+        'todos': 'dayGridMonth'
+    }[filtroActual] || 'dayGridMonth';
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: vistaInicial,
+        locale: 'es',
+        firstDay: 1,
+        height: 'auto',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        buttonText: {
+            today: 'Hoy',
+            month: 'Mes',
+            week: 'Semana',
+            day: 'Día'
+        },
+        events: @json($eventosAdmin),
+        eventClick: function (info) {
+            const p = info.event.extendedProps;
+            const panel = document.getElementById('admin-evento-detalle');
+            document.getElementById('detalle-titulo').textContent =
+                `${p.localizador} — ${info.event.title} [${p.estado}]`;
+            document.getElementById('detalle-meta').textContent =
+                `Urgencia: ${p.urgencia} | Cliente: ${p.cliente} | Técnico: ${p.tecnico} | Dirección: ${p.direccion}`;
+            document.getElementById('detalle-desc').textContent = p.descripcion;
+            panel.style.display = 'block';
+        }
+    });
+
+    calendar.render();
+});
+</script>
 @endsection

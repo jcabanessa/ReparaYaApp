@@ -20,7 +20,7 @@ class User extends Authenticatable
         'nombre',
         'email',
         'password',
-        'rol',
+        'rol', // 'admin', 'tecnico', 'particular','gestora'
         'telefono',
     ];
 
@@ -54,9 +54,13 @@ class User extends Authenticatable
         return $this->rol === 'particular';
     }
 
-    // Comprobar si el usuario pertenece a una gestora.
     public function isGestora()
     {
         return $this->rol === 'gestora';
+    }
+
+    public function perfilTecnico()
+    {
+        return $this->hasOne(Tecnico::class, 'usuario_id');
     }
 }

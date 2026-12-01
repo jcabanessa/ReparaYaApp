@@ -21,7 +21,8 @@ class RegisterController extends Controller
         // Validar los datos del formulario.
         $request->validate([
             'nombre' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:usuarios'],
+            'telefono' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
@@ -29,14 +30,14 @@ class RegisterController extends Controller
         $user = User::create([
             'nombre' => $request->nombre,
             'email' => $request->email,
-            'password' => $request->password,
-            'rol' => 'particular',
+            'telefono' => $request->telefono,
+            'password' => Hash::make($request->password),
+            'rol' => 'particular', // Por defecto se registran como clientes
         ]);
 
         // Iniciar sesión automáticamente.
         Auth::login($user);
 
-        // Redirigir al área del cliente.
-        return redirect()->route('cliente.dashboard');
+        return redirect()->route('cliente.avisos')->with('success', 'Registro exitoso. ¡Bienvenido!');
     }
 }

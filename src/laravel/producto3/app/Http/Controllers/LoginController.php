@@ -33,7 +33,7 @@ class LoginController extends Controller
             } elseif ($user->rol === 'gestora') {
                 return redirect()->route('gestora.dashboard');
             } else {
-                return redirect()->route('cliente.dashboard');
+                return redirect()->route('cliente.avisos');
             }
         }
 

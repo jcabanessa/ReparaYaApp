@@ -9,15 +9,16 @@ class Comunidad extends Model {
         'nombre', 
         'direccion',
         'empresa_gestora_id',
-        'zona'];
+        'zona',];
 
     // Relación: Una comunidad pertenece a una empresa gestora
     public function empresaGestora() {
         return $this->belongsTo(EmpresaGestora::class, 'empresa_gestora_id');
     }
 
-    
+    public function incidencias() {
+        return $this->hasMany(Incidencia::class, 'comunidad_id');
+    }
 
-    public function gestora() { return $this->belongsTo(EmpresaGestora::class, 'empresa_gestora_id'); }
-    public function incidencias() { return $this->hasMany(Incidencia::class, 'comunidad_id'); }
+    
 }

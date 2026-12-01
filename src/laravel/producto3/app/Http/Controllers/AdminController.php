@@ -5,39 +5,108 @@ namespace App\Http\Controllers;
 use App\Http\Requests\IncidenciaRequest;
 use App\Models\Incidencia;
 use App\Models\User;
-use App\Models\EmpresaGestora;
-use App\Models\Comision;
-use App\Models\Comunidad;
-use App\Models\Especialidad;
-use App\Models\Tecnico;
-use App\Services\IncidenciaService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\EmpresaGestora;
+use App\Models\Zona;
+use App\Models\Comunidad;
+use App\Models\Tecnico;
+use App\Models\Especialidad;
 
 /**
  * Gestiona las operaciones del panel de administración.
  */
 class AdminController extends Controller
 {
-    /**
-     * Muestra el panel principal de administración.
-     */
-    public function index()
+    // Panel principal de administración
+        public function dashboard(Request $request)
     {
-        $totalIncidencias = Incidencia::count();
-        $totalTecnicos = User::where('rol', 'tecnico')->count();
+        $filtroEstado = $request->query('estado');
+        $filtroUrgencia = $request->query('urgencia'); // 'urgente' | 'estandar'
+        $filtroAsignacion = $request->query('asignacion'); // 'sin-asignar' | 'asignado'
+        $buscar = trim((string) $request->query('buscar', ''));
 
-        return view(
-            'admin.dashboard',
-            compact('totalIncidencias', 'totalTecnicos')
-        );
+        $query = Incidencia::with([
+            'cliente',
+            'tecnico.perfilTecnico.especialidad',
+            'comunidad',
+            'especialidad',
+            'empresaGestora',
+        ]);
+
+        if (!empty($filtroEstado)) {
+            $query->where('estado', $filtroEstado);
+        }
+
+        if ($filtroUrgencia === 'urgente') {
+            $query->whereRaw('LOWER(tipo_urgencia) = ?', ['urgente']);
+        } elseif ($filtroUrgencia === 'estandar') {
+            $query->whereRaw('LOWER(tipo_urgencia) != ?', ['urgente']);
+        }
+
+        if ($filtroAsignacion === 'sin-asignar') {
+            $query->whereNull('tecnico_id');
+        } elseif ($filtroAsignacion === 'asignado') {
+            $query->whereNotNull('tecnico_id');
+        }
+
+        if ($buscar !== '') {
+            $like = '%' . $buscar . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('localizador', 'like', $like)
+                ->orWhere('direccion', 'like', $like)
+                ->orWhereHas('especialidad', function ($sub) use ($like) {
+                    $sub->where('nombre_especialidad', 'like', $like);
+                })
+                ->orWhereHas('tecnico', function ($sub) use ($like) {
+                    $sub->where('nombre', 'like', $like);
+                });
+            });
+        }
+
+        $incidencias = $query->orderBy('fecha_servicio', 'desc')->get();
+
+        $tecnicos = User::where('rol', 'tecnico')
+            ->with('perfilTecnico.especialidad')
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'incidencias',
+            'tecnicos',
+            'filtroEstado',
+            'filtroUrgencia',
+            'filtroAsignacion',
+            'buscar'
+        ));
     }
 
-    /**
-     * Acceso alternativo al panel principal.
-     */
-    public function dashboard()
+    // Mostrar calendario con filtrado temporal y relaciones
+    public function calendario(Request $request, $filtro = 'todos')
+    {
+        $query = Incidencia::with(['cliente', 'tecnico.perfilTecnico.especialidad', 'especialidad', 'comunidad']);
+
+        switch ($filtro) {
+            case 'mensual':
+                $query->whereMonth('fecha_servicio', now()->month)
+                    ->whereYear('fecha_servicio', now()->year);
+                break;
+            case 'semanal':
+                $query->whereBetween('fecha_servicio', [now()->startOfWeek(), now()->endOfWeek()]);
+                break;
+            case 'diaria':
+                $query->whereDate('fecha_servicio', today());
+                break;
+            default:
+                // 'todos' o cualquier otro valor
+                break;
+        }
+
+        $incidencias = $query->orderBy('fecha_servicio', 'asc')->get();
+
+        return view('admin.calendario', compact('incidencias', 'filtro'));
+    }
+    // Asignar un técnico a una incidencia
+    public function asignarTecnico(Request $request)
     {
         return $this->index();
     }
@@ -54,32 +123,34 @@ class AdminController extends Controller
             'tecnico_id' => 'required|integer|exists:tecnicos,id',
         ]);
 
-        $servicio->asignar(
-            (int) $datos['incidencia_id'],
-            (int) $datos['tecnico_id'],
-            $request->user()
-        );
+        $incidencia = Incidencia::findOrFail($request->incidencia_id);
+        $estadoAnterior = $incidencia->estado;
+        $incidencia->tecnico_id = $request->tecnico_id;
+        $incidencia->estado = 'Asignada';
+        $incidencia->save();
 
-        return redirect()
-            ->route('admin.calendario')
-            ->with('success', 'Técnico asignado correctamente.');
+        if (function_exists('registrarHistorial')) {
+            registrarHistorial(
+                app('db')->getPdo(),
+                $incidencia->id,
+                $estadoAnterior,
+                'Asignada',
+                auth()->id(),
+                "Técnico asignado (ID usuario: {$request->tecnico_id})."
+            );
+        }
+
+        return redirect()->route('admin.calendario')->with('success', 'Técnico asignado correctamente.');
     }
 
-    /**
-     * Muestra el listado de empresas gestoras.
-     */
+    // Mostrar vista de gestión y listado de empresas gestoras
     public function gestoras()
     {
-        $empresas = EmpresaGestora::with('usuario')
-            ->orderBy('nombre', 'asc')
-            ->get();
-
+        $empresas = EmpresaGestora::with('usuario')->orderBy('nombre', 'asc')->get();
         return view('admin.empresas_gestoras', compact('empresas'));
     }
 
-    /**
-     * Registra una empresa gestora y su usuario de acceso.
-     */
+    // Procesar el alta de una nueva empresa gestora y su usuario de acceso
     public function storeGestora(Request $request)
     {
         $request->validate([
@@ -95,16 +166,16 @@ class AdminController extends Controller
         try {
             DB::beginTransaction();
 
-            // Crea el usuario que utilizará la empresa gestora.
+            // 1. Crear el usuario de acceso con rol 'gestora'
             $usuario = User::create([
-                'nombre' => $request->nombre,
+                'nombre' => $request->nombre_usuario,
                 'email' => $request->email,
                 'telefono' => $request->telefono,
                 'password' => Hash::make($request->password),
                 'rol' => 'gestora',
             ]);
 
-            // Crea la empresa y la vincula con su usuario.
+            // 2. Crear la empresa gestora vinculada al usuario y asignar el porcentaje de comisión
             EmpresaGestora::create([
                 'usuario_id' => $usuario->id,
                 'nombre' => $request->nombre,
@@ -114,288 +185,130 @@ class AdminController extends Controller
 
             DB::commit();
 
-            return redirect()
-                ->route('admin.gestoras')
-                ->with(
-                    'success',
-                    'Empresa gestora y usuario de acceso creados correctamente.'
-                );
+            return redirect()->route('admin.gestoras')->with('success', 'Empresa gestora y usuario de acceso creados correctamente.');
 
         } catch (\Exception $e) {
             DB::rollBack();
-
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'error' => 'Error al registrar la empresa gestora: ' . $e->getMessage()
-                ]);
+            return back()->withInput()->withErrors(['error' => 'Error al registrar la empresa gestora: ' . $e->getMessage()]);
         }
     }
 
-    /**
-     * Muestra y filtra las incidencias registradas.
-     */
-    public function incidencias(Request $r)
+    // Guardar nueva especialidad / tipo de servicio
+    public function storeEspecialidad(Request $request)
     {
-        $q = Incidencia::with([
-            'cliente',
-            'especialidad',
-            'comunidad',
-            'tecnico'
+        $request->validate([
+            'nombre_especialidad' => ['required', 'string', 'max:100'],
+            'precio_base' => ['required', 'numeric', 'min:0'],
         ]);
 
-        if ($r->filled('estado')) {
-            $q->where('estado', $r->query('estado'));
-        }
-
-        $avisos = $q->orderByDesc('fecha_servicio')
-            ->paginate(20)
-            ->withQueryString();
-
-        $tecnicos = Tecnico::with('especialidad')
-            ->where('disponible', true)
-            ->get();
-
-        return view('admin.incidencias', compact('avisos', 'tecnicos'));
-    }
-
-    /**
-     * Muestra el formulario para crear una incidencia desde administración.
-     */
-    public function nueva()
-    {
-        $especialidades = Especialidad::all();
-        $clientes = User::where('rol', 'particular')->get();
-
-        return view('admin.nueva', compact('especialidades', 'clientes'));
-    }
-
-    /**
-     * Registra una incidencia desde administración.
-     */
-    public function guardar(
-        IncidenciaRequest $r,
-        IncidenciaService $service
-    ) {
-        $service->crear($r->validated(), $r->user());
-
-        return redirect()
-            ->route('admin.incidencias')
-            ->with('success', 'Incidencia creada.');
-    }
-
-    /**
-     * Muestra el detalle completo de una incidencia.
-     */
-    public function ver(Incidencia $incidencia)
-    {
-        $incidencia->load([
-            'cliente',
-            'especialidad',
-            'comunidad',
-            'tecnico',
-            'historial.autor'
+        Especialidad::create([
+            'nombre_especialidad' => $request->nombre_especialidad,
+            'precio_base' => $request->precio_base,
         ]);
 
-        return view('incidencias.detalle', compact('incidencia'));
+        return back()->with('success', 'Especialidad creada correctamente.');
     }
 
-    /**
-     * Muestra el formulario de edición de una incidencia.
-     */
-    public function editar(Incidencia $incidencia)
+    public function liquidaciones()
     {
-        // Solo se pueden editar incidencias pendientes o asignadas.
-        abort_unless(
-            in_array($incidencia->estado, ['Pendiente', 'Asignada'], true),
-            403
-        );
+        // Cargar empresas gestoras con sus comisiones, incidencias, especialidades y comunidades
+        $gestoras = EmpresaGestora::with([
+            'comisiones.incidencia.especialidad', 
+            'comisiones.incidencia.comunidad'
+        ])->get();
 
-        $especialidades = Especialidad::all();
-
-        return view('admin.editar', compact('incidencia', 'especialidades'));
+        return view('admin.liquidaciones', compact('gestoras'));
     }
 
-    /**
-     * Actualiza los datos de una incidencia.
-     */
-    public function actualizar(
-        IncidenciaRequest $r,
-        Incidencia $incidencia,
-        IncidenciaService $service
-    ) {
-        $service->editar(
-            $incidencia->id,
-            $r->validated(),
-            $r->user()
-        );
 
-        return redirect()
-            ->route('admin.incidencias')
-            ->with('success', 'Incidencia actualizada.');
-    }
-
-    /**
-     * Asigna un técnico a una incidencia.
-     */
-    public function asignar(
-        Request $r,
-        Incidencia $incidencia,
-        IncidenciaService $service
-    ) {
-        $datos = $r->validate([
-            'tecnico_id' => 'required|integer|exists:tecnicos,id'
-        ]);
-
-        $service->asignar(
-            $incidencia->id,
-            (int) $datos['tecnico_id'],
-            $r->user()
-        );
-
-        return back()->with('success', 'Técnico asignado.');
-    }
-
-    /**
-     * Cancela una incidencia desde administración.
-     */
-    public function cancelar(
-        Incidencia $incidencia,
-        IncidenciaService $service
-    ) {
-        $service->cancelar(
-            $incidencia->id,
-            auth()->user()
-        );
-
-        return back()->with('success', 'Incidencia cancelada.');
-    }
-
-    /**
-     * Muestra el calendario de incidencias.
-     */
-    public function calendario()
-    {
-        $eventos = Incidencia::with('especialidad')
-            ->get()
-            ->map(fn ($i) => [
-                'id' => $i->id,
-                'title' => $i->localizador . ' · ' .
-                    $i->estado . ' · ' .
-                    $i->especialidad?->nombre_especialidad,
-                'start' => $i->fecha_servicio?->toIso8601String(),
-                'urgencia' => $i->tipo_urgencia,
-                'estado' => $i->estado,
-                'url' => route('admin.ver', $i),
-            ]);
-
-        return view('admin.calendario', compact('eventos'));
-    }
-
-    /**
-     * Muestra las comunidades y las empresas gestoras.
-     */
+    // ==================== GESTIÓN DE COMUNIDADES ====================
     public function comunidades()
     {
-        $gestoras = EmpresaGestora::orderBy('nombre')->get();
-
-        $comunidades = Comunidad::with('empresaGestora')
-            ->orderBy('nombre')
-            ->get();
-
-        return view(
-            'admin.cinthia_comunidades',
-            compact('gestoras', 'comunidades')
-        );
+        $comunidades = Comunidad::with(['empresaGestora'])->get();
+        $gestoras = EmpresaGestora::all();
+        return view('admin.comunidades', compact('comunidades', 'gestoras'));
     }
 
-    /**
-     * Registra una nueva comunidad.
-     */
-    public function storeComunidad(Request $r)
+    public function storeComunidad(Request $request)
     {
-        $datos = $r->validate([
-            'empresa_gestora_id' => 'required|integer|exists:empresas_gestoras,id',
-            'nombre' => 'required|string|max:150',
-            'direccion' => 'required|string|max:255',
-            'zona' => 'required|string|max:80',
+        $request->validate([
+            'nombre'             => ['required', 'string', 'max:150'],
+            'direccion'          => ['required', 'string', 'max:255'],
+            'zona'            => ['required', 'string', 'max:150'],
+            'empresa_gestora_id' => ['nullable', 'exists:empresas_gestoras,id'],
         ]);
 
-        Comunidad::create($datos);
+        Comunidad::create($request->all());
 
-        return redirect()
-            ->route('admin.comunidades')
-            ->with('success', 'Comunidad creada.');
+        return back()->with('success', 'Comunidad registrada y vinculada correctamente.');
     }
 
-    /**
-     * Actualiza los datos de una comunidad.
-     */
-    public function actualizarComunidad(Request $r, Comunidad $comunidad)
+        // Listado en el panel maestro
+    public function tecnicosServicios()
     {
-        $datos = $r->validate([
-            'nombre' => 'required|string|max:150',
-            'direccion' => 'required|string|max:255',
-            'zona' => 'required|string|max:80',
+        $tecnicos = Tecnico::with(['usuario', 'especialidad'])->get();
+        $especialidades = Especialidad::all();
+        return view('admin.tecnicos_servicios', compact('tecnicos', 'especialidades'));
+    }
+
+    // Alta de técnico (Transacción: usuarios + laravel_tecnico)
+    public function storeTecnico(Request $request)
+    {
+        $request->validate([
+            'nombre'          => ['required', 'string', 'max:100'],
+            'email'           => ['required', 'string', 'email', 'max:255', 'unique:usuarios,email'],
+            'password'        => ['required', 'string', 'min:6'],
+            'especialidad_id' => ['required', 'exists:especialidades,id'],
+            'telefono'        => ['nullable', 'string', 'max:20'],
         ]);
 
-        $comunidad->update($datos);
+        DB::beginTransaction();
+        try {
+            // 1. Creamos el usuario con rol 'tecnico'
+            $user = User::create([
+                'nombre'   => $request->nombre,
+                'email'    => $request->email,
+                'password' => Hash::make($request->password),
+                'rol'      => 'tecnico',
+                'telefono' => $request->telefono,
+            ]);
 
-        return redirect()
-            ->route('admin.comunidades')
-            ->with('success', 'Comunidad actualizada.');
-    }
+            // 2. Creamos el registro en laravel_tecnico
+            Tecnico::create([
+                'usuario_id'      => $user->id,
+                'nombre_completo' => $request->nombre,
+                'especialidad_id' => $request->especialidad_id,
+                'disponible'      => 1,
+            ]);
 
-    /**
-     * Muestra las comisiones y los importes agrupados por mes.
-     */
-    public function liquidaciones(Request $r)
-    {
-        $gestoras = EmpresaGestora::orderBy('nombre')->get();
-
-        $id = $r->filled('gestora_id')
-            ? (int) $r->query('gestora_id')
-            : null;
-
-        $q = Comision::with([
-            'incidencia.comunidad',
-            'incidencia.especialidad',
-            'empresaGestora'
-        ])->whereHas('incidencia', function ($q) {
-            $q->where('estado', 'Finalizada');
-        });
-
-        if ($id !== null) {
-            $q->where('empresa_gestora_id', $id);
+            DB::commit();
+            return back()->with('success', "¡Técnico registrado correctamente en el sistema!");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', "Error al crear el técnico: " . $e->getMessage());
         }
-
-        $comisiones = $q->get()->sortByDesc(function ($c) {
-            return $c->incidencia?->finalizada_at
-                ?? $c->incidencia?->updated_at
-                ?? $c->created_at;
-        });
-
-        // Agrupa las comisiones por mes de finalización.
-        $porMes = $comisiones->groupBy(function ($c) {
-            $fecha = $c->incidencia?->finalizada_at
-                ?? $c->incidencia?->updated_at
-                ?? $c->created_at;
-
-            return $fecha
-                ? \Carbon\Carbon::parse($fecha)->format('Y-m')
-                : 'Sin fecha';
-        })->map(function ($g) {
-            return [
-                'servicios' => $g->count(),
-                'importe' => $g->sum(fn ($c) => (float) $c->importe)
-            ];
-        });
-
-        $total = $comisiones->sum(fn ($c) => (float) $c->importe);
-
-        return view(
-            'admin.cinthia_liquidaciones',
-            compact('gestoras', 'id', 'comisiones', 'porMes', 'total')
-        );
     }
+
+    // Baja de técnico (Eliminación en cascada segura)
+    public function destroyTecnico($id)
+    {
+        DB::beginTransaction();
+        try {
+            $tecnico = Tecnico::findOrFail($id);
+            
+            // Borramos el usuario asociado si existe
+            if ($tecnico->usuario_id) {
+                User::where('id', $tecnico->usuario_id)->delete();
+            }
+
+            $tecnico->delete();
+
+            DB::commit();
+            return back()->with('success', "Técnico eliminado completamente de la plantilla.");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', "No se puede eliminar el técnico (posiblemente tenga incidencias asociadas en el historial).");
+        }
+    }
+
 }

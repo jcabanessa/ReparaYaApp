@@ -17,27 +17,32 @@
         <div class="logo">
             <a href="{{ url('/') }}">ReparaYaApp</a>
         </div>
+        <div class="login">
+            @auth
+                <span>Bienvenido, {{ auth()->user()->nombre }}, {{ auth()->user()->rol }}!</span>
+            @endauth
+        </div>
         <ul class="nav-list">
-            <li><a href="{{ url('/') }}" class="nav-link">Inicio</a></li>
+            <li><a href="{{ route('inicio') }}" class="nav-link">Inicio</a></li>
 
             @auth
                 {{-- Menú específico según el rol del usuario autenticado --}}
                 @if(auth()->user()->rol === 'admin')
                     <li><a href="{{ route('admin.dashboard') }}" class="nav-link">Panel Admin</a></li>
                     <li><a href="{{ route('admin.gestoras') }}" class="nav-link">Empresas Gestoras</a></li>
-                    <li><a href="{{ route('admin.calendario') }}" class="nav-link">Calendario</a></li>
-                    <li><a href="{{ route('admin.incidencias') }}" class="nav-link">Incidencias</a></li>
                     <li><a href="{{ route('admin.comunidades') }}" class="nav-link">Comunidades</a></li>
+                    <li><a href="{{ route('admin.tecnicos.servicios') }}" class="nav-link">Técnicos y Servicios</a></li>
                     <li><a href="{{ route('admin.liquidaciones') }}" class="nav-link">Liquidaciones</a></li>
-                    <li><a href="{{ route('admin.tecnicos.index') }}" class="nav-link">Técnicos</a></li>
-                    <li><a href="{{ route('admin.especialidades.index') }}" class="nav-link">Especialidades</a></li>
-                @elseif(auth()->user()->rol === 'tecnico')
-                    <li><a href="#" class="nav-link">Mi Agenda</a></li>
-                @elseif(auth()->user()->rol === 'particular')
-                    <li><a href="{{ route('cliente.avisos') }}" class="nav-link">Mis Avisos</a></li>
+                    <li><a href="{{ route('admin.calendario') }}" class="nav-link">Calendario</a></li>
                 @elseif(auth()->user()->rol === 'gestora')
                     <li><a href="{{ route('gestora.dashboard') }}" class="nav-link">Panel Gestora</a></li>
-                    <li><a href="{{ route('gestora.liquidaciones') }}" class="nav-link">Liquidaciones</a></li>
+                    <li><a href="{{ route('incidencias.create') }}" class="btn-orange">Nueva Incidencia</a></li>
+                @elseif(auth()->user()->rol === 'tecnico')
+                    <li><a href="{{ route('tecnico.agenda') }}" class="nav-link">Mi Agenda</a></li>
+                    <li><a href="{{ route('tecnico.calendario') }}" class="nav-link">Mi Calendario</a></li>
+                @elseif(auth()->user()->rol === 'particular')
+                    <li><a href="{{ route('cliente.avisos') }}" class="nav-link">Mis Avisos</a></li>
+                    <li><a href="{{ route('incidencias.create') }}" class="btn-orange">Nueva Solicitud</a></li>
                 @endif
 
                 <li><a href="{{ route('perfil') }}" class="nav-link">Mi Perfil</a></li>

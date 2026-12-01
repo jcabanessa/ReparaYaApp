@@ -3,45 +3,59 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Comunidad;
 use App\Models\Incidencia;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class ServicioZonaController extends Controller
 {
-    public function index()
+    public function index(): JsonResponse
     {
-        $resultados = Incidencia::query()
-            ->join('comunidades', 'incidencias.comunidad_id', '=', 'comunidades.id')
-            ->where('incidencias.estado', 'Finalizada')
-            ->whereNotNull('comunidades.zona')
-            ->select('comunidades.zona as zona', DB::raw('COUNT(incidencias.id) as total_servicios'))
-            ->groupBy('comunidades.zona')
-            ->orderByDesc('total_servicios')
+        $tablaIncidencias = (new Incidencia)->getTable();
+        $tablaComunidades = (new Comunidad)->getTable();
+        $prefijo = DB::connection()->getTablePrefix();
+
+        $incidenciasReal = $prefijo . $tablaIncidencias;
+        $comunidadesReal = $prefijo . $tablaComunidades;
+
+        $filas = Incidencia::query()
+            ->join($tablaComunidades, "{$tablaIncidencias}.comunidad_id", '=', "{$tablaComunidades}.id")
+            ->where("{$tablaIncidencias}.estado", 'Finalizada')
+            ->whereNotNull("{$tablaIncidencias}.comunidad_id")
+            ->whereNotNull("{$tablaComunidades}.zona")
+            ->whereRaw("TRIM(`{$comunidadesReal}`.`zona`) != ''")
+            ->select(
+                "{$tablaComunidades}.zona as zona",
+                DB::raw('COUNT(*) as servicios_realizados')
+            )
+            ->groupBy("{$tablaComunidades}.zona")
+            ->orderByDesc('servicios_realizados')
             ->get();
 
-        $totalGlobal = (int) $resultados->sum('total_servicios');
+        $totalGlobal = (int) $filas->sum('servicios_realizados');
 
-        if ($totalGlobal === 0) {
+        if ($totalGlobal === 0 || $filas->isEmpty()) {
             return response()->json([
-                'total_finalizados' => 0,
-                'zonas'             => [],
-            ]);
+                'data' => [],
+                'total_servicios_realizados' => 0,
+            ], 200)->header('Access-Control-Allow-Origin', '*');
         }
 
-        $zonas = $resultados->map(function ($item) use ($totalGlobal) {
-            $cantidad = (int) $item->total_servicios;
-            $porcentaje = round(($cantidad * 100) / $totalGlobal, 2);
+        $data = $filas->map(function ($fila) use ($totalGlobal) {
+            $cantidad = (int) $fila->servicios_realizados;
+            $porcentaje = round(($cantidad / $totalGlobal) * 100, 2);
 
             return [
-                'zona'                  => $item->zona,
-                'servicios_finalizados' => $cantidad,
-                'porcentaje'            => $porcentaje,
+                'zona' => (string) $fila->zona,
+                'servicios_realizados' => $cantidad,
+                'porcentaje_total' => $porcentaje,
             ];
         })->values();
 
         return response()->json([
-            'total_finalizados' => $totalGlobal,
-            'zonas'             => $zonas,
-        ]);
+            'data' => $data,
+            'total_servicios_realizados' => $totalGlobal,
+        ], 200)->header('Access-Control-Allow-Origin', '*');
     }
 }
