@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Http\Requests\IncidenciaRequest;
 use App\Models\Incidencia;
 use App\Models\User;
@@ -106,17 +107,16 @@ class AdminController extends Controller
         return view('admin.calendario', compact('incidencias', 'filtro'));
     }
     // Asignar un técnico a una incidencia
-    public function asignarTecnico(Request $request)
+    /*public function asignarTecnico(Request $request)
     {
         return $this->index();
-    }
+    }*/
 
     /**
      * Asigna un técnico a una incidencia utilizando el servicio central.
      */
     public function asignarTecnico(
-        Request $request,
-        IncidenciaService $servicio
+        Request $request
     ) {
         $datos = $request->validate([
             'incidencia_id' => 'required|integer|exists:incidencias,id',
