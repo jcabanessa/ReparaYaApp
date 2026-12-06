@@ -5,12 +5,36 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Representa una incidencia o solicitud de servicio de ReparaYaApp.
+ *
+ * Contiene los datos del servicio, sus responsables,
+ * su estado actual y las relaciones con el resto de entidades.
+ */
 class Incidencia extends Model
 {
     use HasFactory;
 
+    /**
+     * Tabla asociada al modelo.
+     */
     protected $table = 'incidencias';
 
+    /**
+     * Conversión automática de atributos.
+     */
+    protected function casts(): array
+    {
+        return [
+            'fecha_servicio' => 'datetime',
+            'finalizada_at' => 'datetime',
+            'precio_aplicado' => 'decimal:2',
+        ];
+    }
+
+    /**
+     * Atributos que permiten asignación masiva.
+     */
     protected $fillable = [
         'localizador',
         'cliente_id',
@@ -25,41 +49,66 @@ class Incidencia extends Model
         'direccion',
         'precio_aplicado',
         'descripcion',
+        'franja_horaria',
+        'telefono_contacto',
+        'finalizada_at',
     ];
 
-    // Relación: Pertenece a un cliente (Usuario)
+    /**
+     * Cliente que ha solicitado la incidencia.
+     */
     public function cliente()
     {
         return $this->belongsTo(User::class, 'cliente_id');
     }
 
-    // Relación: Pertenece a un técnico (Usuario)
-    public function técnico()
+    /**
+     * Técnico asignado a la incidencia.
+     */
+    public function tecnico()
     {
-        return $this->belongsTo(User::class, 'tecnico_id');
+        return $this->belongsTo(Tecnico::class, 'tecnico_id');
     }
 
-    // Relación: Pertenece a una comunidad
+    /**
+     * Comunidad relacionada con la incidencia.
+     */
     public function comunidad()
     {
         return $this->belongsTo(Comunidad::class, 'comunidad_id');
     }
 
-    // Relación: Pertenece a una zona
-    public function zona()
+    /**
+     * Especialidad del servicio solicitado.
+     */
+    public function especialidad()
     {
-        return $this->belongsTo(Zona::class, 'zona_id');
+        return $this->belongsTo(Especialidad::class, 'especialidad_id');
     }
 
-    // Relación: Tiene una comisión asociada (si aplica)
+    /**
+     * Comisión generada por la incidencia.
+     */
     public function comision()
     {
         return $this->hasOne(Comision::class, 'incidencia_id');
     }
 
-    // Relación: Pertenece a una empresa gestora
+    /**
+     * Empresa gestora asociada directamente a la incidencia.
+     */
     public function empresaGestora()
     {
         return $this->belongsTo(EmpresaGestora::class, 'empresa_gestora_id');
+    }
+
+    /**
+     * Historial de cambios de estado de la incidencia.
+     */
+    public function historial()
+    {
+        return $this->hasMany(HistorialEstado::class, 'incidencia_id')
+            ->orderBy('created_at')
+            ->orderBy('id');
     }
 }

@@ -8,7 +8,8 @@ class Comunidad extends Model {
     protected $fillable = [
         'nombre', 
         'direccion',
-        'empresa_gestora_id',];
+        'empresa_gestora_id',
+        'zona'];
 
     // Relación: Una comunidad pertenece a una empresa gestora
     public function empresaGestora() {
@@ -16,4 +17,7 @@ class Comunidad extends Model {
     }
 
     
+
+    public function gestora() { return $this->belongsTo(EmpresaGestora::class, 'empresa_gestora_id'); }
+    public function incidencias() { return $this->hasMany(Incidencia::class, 'comunidad_id'); }
 }

@@ -2,62 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Incidencia;
-use App\Models\Comision;
-use App\Models\EmpresaGestora;
+use App\Models\Tecnico;
+use App\Services\IncidenciaService;
+use Illuminate\Http\Request;
 
+/**
+ * Gestiona la agenda y las operaciones del técnico autenticado.
+ */
 class TechController extends Controller
 {
-    // Listar incidencias asignadas al técnico autenticado
+    /**
+     * Muestra las incidencias asignadas al técnico autenticado.
+     */
     public function index()
     {
-        $tecnicoId = auth()->id();
-        
-        $incidencias = Incidencia::where('tecnico_id', $tecnicoId)
-            ->with(['comunidad', 'zona', 'cliente'])
+        // Recupera el técnico asociado al usuario que ha iniciado sesión.
+        $tecnico = Tecnico::where('usuario_id', auth()->id())
+            ->firstOrFail();
+
+        // Obtiene sus incidencias ordenadas por fecha de servicio.
+        $incidencias = Incidencia::where('tecnico_id', $tecnico->id)
+            ->with(['comunidad', 'especialidad', 'cliente'])
             ->orderBy('fecha_servicio', 'asc')
             ->get();
 
         return view('tecnico.dashboard', compact('incidencias'));
     }
 
-    // Cambiar el estado de una incidencia
-    public function cambiarEstado(Request $request)
-    {
-        $request->validate([
-            'incidencia_id' => 'required|exists:incidencias,id',
+    /**
+     * Cambia el estado de una incidencia asignada al técnico.
+     */
+    public function cambiarEstado(
+        Request $request,
+        IncidenciaService $servicio
+    ) {
+        // Valida los datos recibidos del formulario.
+        $datos = $request->validate([
+            'incidencia_id' => 'required|integer|exists:incidencias,id',
             'nuevo_estado' => 'required|in:En curso,Finalizada',
         ]);
 
-        $incidencia = Incidencia::where('id', $request->incidencia_id)
-            ->where('tecnico_id', auth()->id())
-            ->firstOrFail();
+        // Delega las comprobaciones, el cambio de estado,
+        // el historial y la generación de comisión al servicio.
+        $servicio->avanzar(
+            (int) $datos['incidencia_id'],
+            $request->user(),
+            $datos['nuevo_estado']
+        );
 
-        $incidencia->estado = $request->nuevo_estado;
-        $incidencia->save();
-
-        // Cuando la incidencia se marca como Finalizada:
-        if ($request->nuevo_estado === 'Finalizada') {
-            // Buscamos si la comunidad/cliente pertenece a una empresa gestora con comisión asignada
-            // (Asumiendo que tu incidencia tiene una relación con la comunidad o empresa gestora)
-            $gestora = EmpresaGestora::find($incidencia->empresa_gestora_id); // o el campo que corresponda
-
-            if ($gestora && $gestora->porcentaje_comision > 0) {
-                // Imagina que la incidencia tiene un campo 'precio_total' o 'coste'
-                $importeBase = $incidencia->precio_total ?? 100.00;
-                $importeComision = ($importeBase * $gestora->porcentaje_comision) / 100;
-
-                Comision::create([
-                    'empresa_gestora_id' => $gestora->id,
-                    'incidencia_id' => $incidencia->id,
-                    'importe' => $importeComision,
-                    'estado' => 'Pendiente'
-                ]);
-            }
-        }
-
-
-        return redirect()->back()->with('success', 'Estado actualizado correctamente.');
+        return redirect()
+            ->back()
+            ->with('success', 'Estado actualizado correctamente.');
     }
 }

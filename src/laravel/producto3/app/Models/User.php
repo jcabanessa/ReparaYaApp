@@ -10,43 +10,51 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    // Laravel buscará automáticamente 'laravel_usuarios' gracias al prefijo global
-    protected $table = 'usuarios'; 
+    // Utiliza la tabla users, que con el prefijo de la base de datos
+    // corresponde a laravel_users.
+    protected $table = 'usuarios';
 
+    // Campos que pueden asignarse masivamente.
     protected $fillable = [
+        'name',
         'nombre',
         'email',
         'password',
-        'rol', // 'admin', 'tecnico', 'particular','gestora'
+        'rol',
         'telefono',
     ];
 
+    // Campos ocultos en las respuestas.
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    // Conversión automática de atributos.
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
 
-    // Métodos auxiliares para verificar roles rápidamente
+    // Comprobar si el usuario es administrador.
     public function isAdmin()
     {
         return $this->rol === 'admin';
     }
 
+    // Comprobar si el usuario es técnico.
     public function isTecnico()
     {
         return $this->rol === 'tecnico';
     }
 
+    // Comprobar si el usuario es particular.
     public function isParticular()
     {
         return $this->rol === 'particular';
     }
 
+    // Comprobar si el usuario pertenece a una gestora.
     public function isGestora()
     {
         return $this->rol === 'gestora';
