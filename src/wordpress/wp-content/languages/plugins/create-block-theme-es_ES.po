@@ -1,0 +1,217 @@
+# Translation of Plugins - Create Block Theme - Stable (latest release) in Spanish (Spain)
+# This file is distributed under the same license as the Plugins - Create Block Theme - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-07-12 11:24:13+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: es\n"
+"Project-Id-Version: Plugins - Create Block Theme - Stable (latest release)\n"
+
+#. translators: 1: list key, 2: invalid name
+#: includes/create-theme/theme-settings-save.php:300
+msgid "Invalid \"%1$s\" entry name \"%2$s\". Names must be lowercase alphanumeric with dashes or underscores."
+msgstr "El nombre de la entrada «%1$s» no es válido: «%2$s». Los nombres deben estar en minúsculas y ser alfanuméricos, con guiones o guiones bajos."
+
+#. translators: 1: list key, 2: required key
+#: includes/create-theme/theme-settings-save.php:286
+msgid "Entries of \"%1$s\" must have a non-empty string \"%2$s\" field."
+msgstr "Las entradas de «%1$s» deben tener el campo «%2$s» con una cadena que no esté vacía."
+
+#. translators: %s: invalid slug
+#: includes/create-theme/theme-settings-save.php:258
+msgid "Invalid shadow slug \"%s\". Slugs must be lowercase alphanumeric with dashes or underscores."
+msgstr "El slug de sombra «%s» no es válido. Los slugs deben estar en minúsculas y ser alfanuméricos, con guiones o guiones bajos."
+
+#: includes/create-theme/theme-settings-save.php:249
+msgid "Entries of \"removedShadowDefaults\" must be strings."
+msgstr "Las entradas de «removedShadowDefaults» deben ser cadenas de caracteres."
+
+#: includes/create-theme/theme-settings-save.php:241
+msgid "\"removedShadowDefaults\" must be a list, not an object."
+msgstr "«removedShadowDefaults» tiene que ser una lista, no un objeto."
+
+#: includes/create-theme/theme-settings-save.php:234
+msgid "\"removedShadowDefaults\" must be an array of slugs."
+msgstr "«removedShadowDefaults» tiene que ser un array de slugs."
+
+#. translators: %s: payload key
+#: includes/create-theme/theme-settings-save.php:221
+msgid "Entries of \"%s\" must be objects."
+msgstr "Las entradas de «%s» deben ser objetos."
+
+#. translators: %s: payload key
+#: includes/create-theme/theme-settings-save.php:209
+msgid "\"%s\" must be a list, not an object."
+msgstr "«%s» tiene que ser una lista, no un objeto."
+
+#. translators: %s: payload key
+#: includes/create-theme/theme-settings-save.php:196
+msgid "\"%s\" must be an array."
+msgstr "«%s» tiene que ser un array."
+
+#: includes/create-theme/theme-settings-save.php:181
+msgid "\"settings\" must be an object, not a list."
+msgstr "«settings» tiene que ser un objeto, no una lista."
+
+#: includes/create-theme/theme-settings-save.php:171
+msgid "\"settings\" must be an object."
+msgstr "«settings» tiene que ser un objeto."
+
+#. translators: %s: unknown payload key
+#: includes/create-theme/theme-settings-save.php:159
+msgid "Unknown top-level key: %s"
+msgstr "Clave de nivel superior desconocida: %s"
+
+#: includes/create-theme/theme-settings-save.php:135
+msgid "Failed to write theme.json. Check filesystem permissions on the active theme directory."
+msgstr "No se ha podido escribir el archivo theme.json. Comprueba los permisos del sistema de archivos en el directorio del tema activo."
+
+#: includes/create-theme/theme-settings-save.php:102
+msgid "Could not acquire theme.json save lock."
+msgstr "No se ha podido obtener el bloqueo de escritura de theme.json."
+
+#: includes/create-theme/theme-settings-save.php:93
+msgid "Could not acquire theme.json save lock. Check filesystem permissions on the active theme directory."
+msgstr "No se ha podido obtener el bloqueo de escritura de theme.json. Comprueba los permisos del sistema de archivos en el directorio del tema activo."
+
+#: includes/class-create-block-theme-api.php:429
+msgid "Request body must be a JSON object."
+msgstr "El cuerpo de la solicitud tiene que ser un objeto JSON."
+
+#. translators: %1$s: error message
+#: includes/class-create-block-theme-api.php:183
+msgid "Failed to retrieve theme data: %1$s"
+msgstr "No se han podido recuperar los datos del tema: %1$s"
+
+#. Translators: Pattern name.
+#: includes/create-theme/theme-patterns.php:233
+msgid "A pattern with this name already exists: \"%s\"."
+msgstr "Ya existe un patrón con este nombre: \"%s\"."
+
+#: includes/class-create-block-theme-api.php:487
+msgid "Theme Reset."
+msgstr "Tema restablecido"
+
+#: includes/class-create-block-theme-api.php:460
+msgid "Font Families retrieved."
+msgstr "Familias de fuentes recuperadas."
+
+#: includes/create-theme/theme-utils.php:162
+msgid "Invalid screenshot file"
+msgstr "Archivo de captura de pantalla no válido"
+
+#: includes/create-theme/theme-utils.php:141
+msgid "Screenshot not found"
+msgstr "Captura de pantalla no encontrada"
+
+#: includes/class-create-block-theme-api.php:293
+msgid "Unable to create a zip file. ZipArchive not available."
+msgstr "No se puede crear un archivo zip. ArchivoZip no disponible."
+
+#: includes/class-create-block-theme-api.php:259
+msgid "Theme Variation Created."
+msgstr "Variación del tema creado."
+
+#: includes/class-create-block-theme-api.php:234
+msgid "Child Theme Created."
+msgstr "Tema hijo creado."
+
+#: includes/create-theme/theme-json.php:20
+msgid "Variation already exists."
+msgstr "La variación ya existe."
+
+#: includes/create-theme/theme-tags.php:67
+msgid "Custom Tags"
+msgstr "Etiquetas personalizadas"
+
+#: includes/create-theme/theme-tags.php:47
+msgid "read more"
+msgstr "leer más"
+
+#: includes/class-create-block-theme-api.php:408
+msgid "Theme Saved."
+msgstr "Tema guardado."
+
+#: includes/class-create-block-theme-api.php:356
+msgid "Theme Updated."
+msgstr "Tema actualizado."
+
+#: includes/class-create-block-theme-api.php:281
+msgid "Blank Theme Created."
+msgstr "Tema en blanco creado."
+
+#: includes/class-create-block-theme-api.php:211
+msgid "Cloned Theme Created."
+msgstr "Tema clonado creado."
+
+#: includes/create-theme/theme-create.php:19
+#: includes/create-theme/theme-create.php:48
+#: includes/create-theme/theme-create.php:92
+msgid "Theme already exists."
+msgstr "Este tema ya existe."
+
+#: includes/create-theme/theme-tags.php:69
+msgid "custom, tags, custom-tags"
+msgstr "personalizadas, etiquetas, etiquetas-personalizadas"
+
+#: includes/create-theme/theme-tags.php:72
+msgid "Add custom tags (single or hyphenated words, separated by commas)"
+msgstr "Añade etiquetas personalizadas (palabras sueltas o con guión, separadas por comas)"
+
+#: includes/create-theme/theme-tags.php:87
+msgid "(max 3 tags)"
+msgstr "(máx. 3 etiquetas)"
+
+#: includes/create-theme/theme-tags.php:47 build/plugin-sidebar.js:10
+msgid "https://make.wordpress.org/themes/handbook/review/required/theme-tags/"
+msgstr "https://make.wordpress.org/themes/handbook/review/required/theme-tags/"
+
+#. Translators: Theme Tags link.
+#: includes/create-theme/theme-tags.php:43
+msgid "Add theme tags to help categorize the theme (%s)."
+msgstr "Añade etiquetas de tema para ayudar a categorizarlo (%s)."
+
+#: includes/create-theme/theme-tags.php:37
+msgid "Theme Tags"
+msgstr "Etiquetas del tema"
+
+#. Plugin URI of the plugin
+#: create-block-theme.php
+msgid "https://wordpress.org/plugins/create-block-theme"
+msgstr "https://wordpress.org/plugins/create-block-theme"
+
+#: includes/class-create-block-theme-admin-landing.php:31
+#: build/plugin-sidebar.js:11
+msgctxt "UI String"
+msgid "Create Block Theme"
+msgstr "Create Block Theme"
+
+#: assets/boilerplate/theme.json
+msgctxt "Font family name"
+msgid "System Font"
+msgstr "Fuente del sistema"
+
+#. Author URI of the plugin
+#: create-block-theme.php build/plugin-sidebar.js:1 build/plugin-sidebar.js:10
+msgid "https://wordpress.org/"
+msgstr "https://es.wordpress.org/"
+
+#. Author of the plugin
+#: create-block-theme.php
+msgid "WordPress.org"
+msgstr "WordPress.org"
+
+#. Description of the plugin
+#: create-block-theme.php
+msgid "Generates a block theme"
+msgstr "Generar un tema de bloques"
+
+#. Plugin Name of the plugin
+#: create-block-theme.php build/admin-landing-page.js:1
+#: build/plugin-sidebar.js:11
+msgid "Create Block Theme"
+msgstr "Create Block Theme"
