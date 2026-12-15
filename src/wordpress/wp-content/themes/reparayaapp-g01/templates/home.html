@@ -1,0 +1,39 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--50)">
+	<!-- wp:heading {"level":1,"fontSize":"xx-large"} -->
+	<h1 class="wp-block-heading has-xx-large-font-size">Noticias</h1>
+	<!-- /wp:heading -->
+	<!-- wp:paragraph {"textColor":"text-muted"} -->
+	<p class="has-text-muted-color has-text-color">Novedades, guías prácticas y actualizaciones sobre el servicio.</p>
+	<!-- /wp:paragraph -->
+
+	<!-- wp:spacer {"height":"28px"} -->
+	<div style="height:28px" aria-hidden="true" class="wp-block-spacer"></div>
+	<!-- /wp:spacer -->
+
+	<!-- wp:query {"queryId":20,"query":{"perPage":6,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date"}} -->
+	<div class="wp-block-query">
+		<!-- wp:post-template {"layout":{"type":"grid","columnCount":2}} -->
+			<!-- wp:group {"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30","left":"var:preset|spacing|30","right":"var:preset|spacing|30"},"blockGap":"var:preset|spacing|20"},"border":{"radius":"10px","width":"1px","color":"#2a2a2a"}},"backgroundColor":"surface"} -->
+			<div class="wp-block-group has-border-color has-surface-background-color has-background" style="border-color:#2a2a2a;border-width:1px;border-radius:10px;padding-top:var(--wp--preset--spacing--30);padding-right:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30);padding-left:var(--wp--preset--spacing--30)">
+				<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"16/9"} /-->
+				<!-- wp:post-date {"fontSize":"small","textColor":"text-muted"} /-->
+				<!-- wp:post-title {"level":2,"isLink":true,"fontSize":"large"} /-->
+				<!-- wp:post-excerpt {"moreText":"Leer noticia","excerptLength":24} /-->
+			</div>
+			<!-- /wp:group -->
+		<!-- /wp:post-template -->
+
+		<!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->
+			<!-- wp:query-pagination-previous /-->
+			<!-- wp:query-pagination-numbers /-->
+			<!-- wp:query-pagination-next /-->
+		<!-- /wp:query-pagination -->
+	</div>
+	<!-- /wp:query -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
