@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $zonas_validas = array( 'Norte', 'Sur', 'Este', 'Oeste' );
 
-$endpoint_campo = function_exists( 'block_value' ) ? block_value( 'http://localhost:3000/laravel/producto3/public/api/servicios/zonas' ) : '';
+$endpoint_campo = function_exists( 'block_field' ) ? block_value( 'endpoint_url' ) : '';
 $endpoint_url   = ! empty( $endpoint_campo )
 	? esc_url_raw( trim( (string) $endpoint_campo ) )
 	: ( defined( 'REPARAYA_STATS_ENDPOINT' ) ? esc_url_raw( REPARAYA_STATS_ENDPOINT ) : '' );

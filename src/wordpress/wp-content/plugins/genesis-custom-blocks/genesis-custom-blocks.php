@@ -70,6 +70,9 @@ function genesis_custom_blocks_check_for_upgrades() {
 	];
 
 	require_once __DIR__ . '/php/PluginUpdater.php';
-	new \Genesis\CustomBlocks\PluginUpdater( $properties );
+	$updater_class = 'Genesis\\CustomBlocks\\PluginUpdater';
+	if ( class_exists( $updater_class ) ) {
+		new $updater_class( $properties );
+	}
 }
 add_action( 'admin_init', 'genesis_custom_blocks_check_for_upgrades' );
