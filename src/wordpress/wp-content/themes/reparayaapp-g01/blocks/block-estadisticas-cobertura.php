@@ -10,17 +10,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $zonas_validas = array( 'Norte', 'Sur', 'Este', 'Oeste' );
 
-$endpoint_campo = function_exists( 'block_field' ) ? block_value( 'endpoint_url' ) : '';
-$endpoint_url   = ! empty( $endpoint_campo )
-	? esc_url_raw( trim( (string) $endpoint_campo ) )
-	: ( defined( 'REPARAYA_STATS_ENDPOINT' ) ? esc_url_raw( REPARAYA_STATS_ENDPOINT ) : '' );
+$endpoint_campo = '';
+if ( function_exists( 'block_value' ) ) {
+	$raw_val = block_value( 'endpoint_url' );
+	if ( empty( $raw_val ) ) {
+		$raw_val = block_value( 'endpoint-url' );
+	}
+	if ( is_string( $raw_val ) ) {
+		$endpoint_campo = trim( $raw_val );
+	}
+}
+
+$endpoint_url = ! empty( $endpoint_campo )
+	? esc_url_raw( $endpoint_campo )
+	: ( defined( 'REPARAYA_STATS_ENDPOINT' ) ? esc_url_raw( trim( (string) REPARAYA_STATS_ENDPOINT ) ) : '' );
 
 $error_mensaje = '';
 $filas_zonas   = array();
 $total_general = 0;
 
-if ( empty( $endpoint_url ) || ! wp_http_validate_url( $endpoint_url ) ) {
+$partes_url = ! empty( $endpoint_url ) ? wp_parse_url( $endpoint_url ) : false;
+$es_url_valida = is_array( $partes_url )
+	&& ! empty( $partes_url['scheme'] )
+	&& in_array( strtolower( $partes_url['scheme'] ), array( 'http', 'https' ), true )
+	&& ! empty( $partes_url['host'] )
+	&& false !== filter_var( $endpoint_url, FILTER_VALIDATE_URL );
+
+if ( ! $es_url_valida ) {
 	$error_mensaje = 'La URL del endpoint de estadísticas no está configurada o no es válida.';
+
 } else {
 	$response = wp_remote_get(
 		$endpoint_url,
@@ -33,7 +51,7 @@ if ( empty( $endpoint_url ) || ! wp_http_validate_url( $endpoint_url ) ) {
 	);
 
 	if ( is_wp_error( $response ) ) {
-		$error_mensaje = 'No se ha podido conectar con el servicio de estadísticas en este momento.';
+		$error_mensaje = 'No se ha podido conectar con el servicio de estadísticas en este momento.'. $response->get_error_message();
 	} else {
 		$status_code = (int) wp_remote_retrieve_response_code( $response );
 		$body        = wp_remote_retrieve_body( $response );

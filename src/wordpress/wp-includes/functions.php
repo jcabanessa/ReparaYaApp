@@ -3846,6 +3846,7 @@ function wp_nonce_ays( $action ) {
 	}
 
 	wp_die( $html, $title, $response_code );
+	exit;
 }
 
 /**
@@ -4703,6 +4704,7 @@ function wp_send_json( $response, $status_code = null, $flags = 0 ) {
 				'response' => null,
 			)
 		);
+		die;
 	} else {
 		die;
 	}
@@ -5734,6 +5736,7 @@ function dead_db() {
 
 	// Otherwise, be terse.
 	wp_die( '<h1>' . __( 'Error establishing a database connection' ) . '</h1>', __( 'Database Error' ) );
+	exit;
 }
 
 /**
