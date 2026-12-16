@@ -51,7 +51,7 @@ if ( ! $es_url_valida ) {
 	);
 
 	if ( is_wp_error( $response ) ) {
-		$error_mensaje = 'No se ha podido conectar con el servicio de estadísticas en este momento.'. $response->get_error_message();
+		$error_mensaje = 'No se ha podido conectar con el servicio de estadísticas en este momento.';
 	} else {
 		$status_code = (int) wp_remote_retrieve_response_code( $response );
 		$body        = wp_remote_retrieve_body( $response );
