@@ -1,0 +1,338 @@
+
+/*
+Theme Name: ReparaYaApp-G01
+Theme URI:
+Author: Backeners
+Author URI:
+Description: Tema principal de la app ReparaYa
+Requires at least: 6.7
+Tested up to: 6.9
+Requires PHP: 8.3
+Version: 1.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: reparayaapp-g01
+Tags:
+*/
+
+/* ==========================================
+   ESTILOS GENÉRICOS PARA TÍTULOS, PÁRRAFOS Y ENLACES
+   ========================================== */
+body:not(.wp-admin) {
+    background-color: #0b0b0b;
+    color: #d1d5db;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Títulos genéricos y títulos de entrada/bloque */
+body:not(.wp-admin) h1,
+body:not(.wp-admin) h2,
+body:not(.wp-admin) h3,
+body:not(.wp-admin) h4,
+body:not(.wp-admin) .wp-block-post-title {
+    color: #ffffff;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+body:not(.wp-admin) h1 {
+    font-size: 2.2rem;
+}
+
+body:not(.wp-admin) h2,
+body:not(.wp-admin) .wp-block-post-title {
+    font-size: 1.65rem;
+}
+
+body:not(.wp-admin) h3 {
+    font-size: 1.25rem;
+    color: #ff6600;
+}
+
+/* Si quieres que los enlaces de título de entrada se vean en naranja o blanco */
+body:not(.wp-admin) .wp-block-post-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+body:not(.wp-admin) .wp-block-post-title a:hover {
+    color: #ff6600;
+}
+
+/* Párrafos y textos generales */
+body:not(.wp-admin) p {
+    color: #d1d5db;
+}
+
+/* Enlaces genéricos dentro del contenido y pie */
+body:not(.wp-admin) main a,
+body:not(.wp-admin) footer a {
+    color: #ff6600;
+    text-decoration: none;
+}
+
+body:not(.wp-admin) main a:hover,
+body:not(.wp-admin) footer a:hover {
+    color: #e65c00;
+    text-decoration: underline;
+}
+
+/* Pie de página */
+body:not(.wp-admin) footer.wp-block-template-part,
+body:not(.wp-admin) .wp-site-blocks > footer {
+    background-color: #0b0b0b;
+    border-top: 1px solid #2a2a2a;
+    color: #9ca3af;
+}
+
+/* ==========================================
+   COMPLEMENTO DE IDENTIDAD, ENLACES, BOTONES Y RESPONSIVE
+   ========================================== */
+
+/* Identificador textual y logotipo en cabecera */
+body:not(.wp-admin) .wp-block-site-logo img {
+	border-radius: 6px;
+	display: block;
+	object-fit: contain;
+}
+
+body:not(.wp-admin) .wp-block-site-title a {
+	letter-spacing: -0.02em;
+}
+
+/* Enlaces y foco accesible por teclado */
+body:not(.wp-admin) a:focus-visible,
+body:not(.wp-admin) button:focus-visible {
+	outline: 2px solid #ff6600;
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* Estilo de botones (bloque Botón y enlaces con clase .btn-reparaya) */
+body:not(.wp-admin) .wp-block-button__link,
+body:not(.wp-admin) .btn-reparaya {
+	background-color: #ff6600;
+	color: #ffffff;
+	border: 1px solid #ff6600;
+	border-radius: 8px;
+	padding: 12px 22px;
+	font-weight: 700;
+	font-size: 0.95rem;
+	line-height: 1.2;
+	text-decoration: none;
+	display: inline-block;
+	transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+body:not(.wp-admin) .wp-block-button__link:hover,
+body:not(.wp-admin) .btn-reparaya:hover {
+	background-color: #e65c00;
+	border-color: #e65c00;
+	color: #ffffff;
+	text-decoration: none;
+}
+
+/* Variante de botón secundario / contorno para páginas informativas */
+body:not(.wp-admin) .wp-block-button.is-style-outline .wp-block-button__link,
+body:not(.wp-admin) .btn-reparaya--secondary {
+	background-color: #141414;
+	color: #ffffff;
+	border: 1px solid #2a2a2a;
+}
+
+body:not(.wp-admin) .wp-block-button.is-style-outline .wp-block-button__link:hover,
+body:not(.wp-admin) .btn-reparaya--secondary:hover {
+	border-color: #ff6600;
+	color: #ff6600;
+}
+
+/* Espaciado vertical cómodo en títulos y párrafos */
+body:not(.wp-admin) h1,
+body:not(.wp-admin) h2,
+body:not(.wp-admin) h3 {
+	margin-top: 0;
+}
+
+body:not(.wp-admin) p + p {
+	margin-top: 0.85rem;
+}
+
+/* Ajuste móvil y tablet */
+@media (max-width: 768px) {
+	body:not(.wp-admin) h1,
+	body:not(.wp-admin) .has-xx-large-font-size {
+		font-size: 1.85rem !important;
+	}
+
+	body:not(.wp-admin) h2,
+	body:not(.wp-admin) .has-x-large-font-size {
+		font-size: 1.4rem !important;
+	}
+
+	body:not(.wp-admin) .wp-block-site-title {
+		font-size: 1.2rem;
+	}
+
+	body:not(.wp-admin) .wp-block-button__link,
+	body:not(.wp-admin) .btn-reparaya {
+		padding: 10px 18px;
+		font-size: 0.9rem;
+	}
+}
+
+/* ==========================================
+   BLOQUE DINÁMICO: ESTADÍSTICAS DE COBERTURA
+   ========================================== */
+body:not(.wp-admin) .ry-cobertura-stats {
+	background-color: #141414;
+	border: 1px solid #2a2a2a;
+	border-radius: 12px;
+	padding: 24px;
+	margin-top: 24px;
+	margin-bottom: 24px;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 18px;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__title {
+	margin: 0;
+	color: #ffffff;
+	font-size: 1.35rem;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__summary {
+	margin: 0;
+	color: #d1d5db;
+	font-size: 0.95rem;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__summary strong {
+	color: #ff6600;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__alert {
+	background-color: #0b0b0b;
+	border-left: 4px solid #ff6600;
+	border-radius: 8px;
+	padding: 14px 16px;
+	color: #f3f4f6;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__alert p {
+	margin: 0;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__table-wrap {
+	width: 100%;
+	overflow-x: auto;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__table {
+	width: 100%;
+	border-collapse: collapse;
+	background-color: #0b0b0b;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__table th,
+body:not(.wp-admin) .ry-cobertura-stats__table td {
+	padding: 14px 16px;
+	text-align: left;
+	border-bottom: 1px solid #2a2a2a;
+	color: #e5e7eb;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__table th {
+	background-color: #1c1c1c;
+	color: #ffffff;
+	font-weight: 700;
+	font-size: 0.9rem;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__zona {
+	font-weight: 700;
+	color: #ffffff;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__numero,
+body:not(.wp-admin) .ry-cobertura-stats__porcentaje {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__porcentaje {
+	color: #ff6600;
+	font-weight: 700;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__track {
+	width: 100%;
+	min-width: 110px;
+	height: 10px;
+	background-color: #2a2a2a;
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+body:not(.wp-admin) .ry-cobertura-stats__fill {
+	height: 100%;
+	background-color: #ff6600;
+	border-radius: 999px;
+}
+
+@media (max-width: 680px) {
+	body:not(.wp-admin) .ry-cobertura-stats {
+		padding: 16px;
+	}
+
+	body:not(.wp-admin) .ry-cobertura-stats__table,
+	body:not(.wp-admin) .ry-cobertura-stats__table thead,
+	body:not(.wp-admin) .ry-cobertura-stats__table tbody,
+	body:not(.wp-admin) .ry-cobertura-stats__table tr,
+	body:not(.wp-admin) .ry-cobertura-stats__table th,
+	body:not(.wp-admin) .ry-cobertura-stats__table td {
+		display: block;
+		width: 100%;
+	}
+
+	body:not(.wp-admin) .ry-cobertura-stats__table thead {
+		display: none;
+	}
+
+	body:not(.wp-admin) .ry-cobertura-stats__table tr {
+		border-bottom: 2px solid #2a2a2a;
+		padding: 8px 0;
+	}
+
+	body:not(.wp-admin) .ry-cobertura-stats__table td {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px 14px;
+		border-bottom: 1px solid #1b1b1b;
+		text-align: right;
+	}
+
+	body:not(.wp-admin) .ry-cobertura-stats__table td::before {
+		content: attr(data-label);
+		font-weight: 700;
+		color: #9ca3af;
+		text-align: left;
+		flex: 0 0 auto;
+	}
+
+	body:not(.wp-admin) .ry-cobertura-stats__barra-cell {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
